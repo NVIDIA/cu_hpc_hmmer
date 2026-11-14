@@ -1,0 +1,116 @@
+cu_hpc_hmmer - a CUDA port of hmmsearch/jackhmmer for NVIDIA GPUs
+Copyright (c) 2022-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+cu_hpc_hmmer is distributed under the BSD 3-Clause License; see the LICENSE
+file.
+
+cu_hpc_hmmer is built inside the HMMER source tree, links against the HMMER
+and Easel libraries and includes code derived from them. Their copyright
+notices and license terms are reproduced below, followed by an
+acknowledgement of work that influenced the design but whose code is not
+included.
+
+=======================================================================
+HMMER - Biological sequence analysis with profile hidden Markov models
+http://hmmer.org
+=======================================================================
+
+The cu_hpc_hmmer programs link against the HMMER library (libhmmer) and
+use its data structures and API. The following files are derived from
+HMMER 3.4 source files:
+
+  p7_pipeline_tail.c          from src/p7_pipeline.c
+  cu_hpc_hmmsearch.c          from src/hmmsearch.c
+  cu_hpc_jackhmmer.c          from src/jackhmmer.c
+
+Copyright (C) 1992-2023 Sean R. Eddy
+Copyright (C) 2015-2023 President and Fellows of Harvard College
+Copyright (C) 2000-2023 Howard Hughes Medical Institute
+Copyright (C) 1995-2006 Washington University School of Medicine
+Copyright (C) 1992-1995 MRC Laboratory of Molecular Biology
+
+HMMER source code is distributed as open source under the terms of the
+BSD three-clause license:
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions
+   are met:
+
+   1. Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+
+   3. Neither the name of any copyright holder nor the names of
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+   "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+   FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+   INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+   (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+   HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+   STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+   OF THE POSSIBILITY OF SUCH DAMAGE.
+
+=======================================================================
+Easel - a library of C functions for biological sequence analysis
+https://github.com/EddyRivasLab/easel
+=======================================================================
+
+The cu_hpc_hmmer programs link against the Easel library (libeasel),
+distributed with HMMER, and use its data structures and API.
+
+Copyright (C) 1990-2023 Sean R. Eddy
+Copyright (C) 2015-2023 President and Fellows of Harvard College
+Copyright (C) 2000-2023 Howard Hughes Medical Institute
+Copyright (C) 1995-2006 Washington University School of Medicine
+Copyright (C) 1992-1995 MRC Laboratory of Molecular Biology, UK
+
+The Easel library is open source software. It is freely distributed
+under the terms of the BSD (Berkeley Software Distribution) open
+source license:
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions
+   are met:
+
+   1. Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+   "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+   FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+   INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+   (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+   HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+   STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+   OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-----------------------------------------------------------------------
+Acknowledgements
+-----------------------------------------------------------------------
+
+The OpenMP parallelization strategy of the hmmsearch program of
+cu_hpc_hmmer (cu_hpc_hmmsearch.c) is based on the one
+of hpc_hmmsearch by William Arndt (https://github.com/Larofeticus/
+hpc_hmmsearch), an OpenMP version of HMMER's hmmsearch.c; the jackhmmer
+program applies a similar parallelization scheme. cu_hpc_hmmer contains
+no lines of code from hpc_hmmsearch, other than bare OpenMP directives.

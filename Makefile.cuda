@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: Copyright (c) 2022-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: BSD-3-Clause
+
+.PHONY: cu_hpc_default
+cu_hpc_default: all
+
+include Makefile
+
+# from Makefile
+#CC             = gcc
+#CFLAGS         = -O3 ${OMP_FLAG}
+#LDFLAGS        = #-pg
+#LIBS           = -lhmmer -leasel -ldivsufsort -lm
+
+OMP_FLAG       = -fopenmp
+
+# from Makefile
+#IMPLDIR   = impl_sse
+#ESLDIR    = easel
+#SADIR     = libdivsufsort
+#
+#MYLIBDIRS = -L../${ESLDIR} -L./${IMPLDIR} -L../${SADIR} -L.
+#MYINCDIRS = -I../${ESLDIR} \
+#	    -I../${SADIR} \
+#	    -I.
+
+# CUDA OPTIONS
+#
+# These are the single source of truth for the CUDA build. The libcuhmm.a rule
+# below forwards them to impl_cuda/Makefile, so you only ever edit them here.
+# Add more knobs to the forwarding list in the libcuhmm.a recipe as needed.
+# Plain '=' (not '?=') so the values set here are authoritative: they win over
+# any ambient CUDA_HOME/SMS in the environment. A one-off `make ... CUDA_HOME=x`
+# on the command line still overrides them.
+CUDA_HOME  = /opt/cuda-13.4
+CUDACC     = $(CUDA_HOME)/bin/nvcc
+SMS        = 107f
+CUDADIR    = impl_cuda
+
+CUDA_LIBS  = -lcuhmm -lnvidia-ml
+
+# Build-wide instrumentation switches. Uncomment to enable; applied to every
+# cu_hpc_* object (drivers + shared hpc_stream/cu_hpc_utils) so a switch is
+# consistent across the whole build. Kept as -D flags (not a header) so they are
+# defined before any include -- notably USE_NVTX must precede cudamacro.h.
+CU_PROFILE_DEFS =
+#CU_PROFILE_DEFS = -DUSE_NVTX -DDBG_TIMINGS
+#
+#CFLAGS    += -fsanitize=address -fno-omit-frame-pointer
+#CUDA_LIBS += -Xcompiler=-fsanitize=address
+
+# Objects linked into each binary. libcuhmm.a is pulled in via -lcuhmm (CUDA_LIBS),
+# so it's a build-order prerequisite of the CUDA targets, not part of *_OBJS.
+CU_HMMSEARCH_OBJS = cu_hpc_hmmsearch.o p7_pipeline_tail.o hpc_stream.o cu_hpc_utils.o
+CU_JACKHMMER_OBJS = cu_hpc_jackhmmer.o p7_pipeline_tail.o hpc_stream.o cu_hpc_utils.o
+
+all: cu_hpc_hmmsearch cu_hpc_jackhmmer
+
+# Always descend into impl_cuda/ so edits to its .cu/.cuh/.c sources are picked up.
+# FORCE makes this recipe run on every invocation, but the recursive make only
+# rebuilds (and re-touches) libcuhmm.a when a source actually changed, so the
+# link rules below only re-run when the library was really updated.
+.PHONY: FORCE
+FORCE:
+
+MYINCDIRS += -I${CUDADIR}
+
+libcuhmm.a: FORCE
+	$(MAKE) -C $(CUDADIR) CUDA_HOME='$(CUDA_HOME)' SMS='$(SMS)'
+
+cu_hpc_hmmsearch.o: cu_hpc_hmmsearch.c hpc_stream.h cu_hpc_utils.h
+	${CC} ${CFLAGS} ${OMP_FLAG} ${MYINCDIRS} -I${CUDA_HOME}/include ${CU_PROFILE_DEFS} -o $@ -c $<
+
+cu_hpc_hmmsearch: libcuhmm.a $(CU_HMMSEARCH_OBJS)
+	${CUDACC} -Xcompiler=${OMP_FLAG} ${LDFLAGS} ${MYLIBDIRS} -o $@ $(CU_HMMSEARCH_OBJS) ${LIBS} ${CUDA_LIBS}
+
+cu_hpc_jackhmmer.o: cu_hpc_jackhmmer.c hpc_stream.h cu_hpc_utils.h
+	${CC} ${CFLAGS} ${OMP_FLAG} ${MYINCDIRS} -I${CUDA_HOME}/include ${CU_PROFILE_DEFS} -o $@ -c $<
+
+cu_hpc_jackhmmer: libcuhmm.a $(CU_JACKHMMER_OBJS)
+	${CUDACC} -Xcompiler=${OMP_FLAG} ${LDFLAGS} ${MYLIBDIRS} -o $@ $(CU_JACKHMMER_OBJS) ${LIBS} ${CUDA_LIBS}
+
+hpc_stream.o: hpc_stream.c hpc_stream.h
+	${CC} ${CFLAGS} ${OMP_FLAG} ${MYINCDIRS} -I${CUDA_HOME}/include ${CU_PROFILE_DEFS} -o $@ -c $<
+
+cu_hpc_utils.o: cu_hpc_utils.c cu_hpc_utils.h
+	${CC} ${CFLAGS} ${OMP_FLAG} ${MYINCDIRS} -I${CUDA_HOME}/include ${CU_PROFILE_DEFS} -o $@ -c $<
+
+# to avoid annoying make "...ignoring old recipe for target 'clean'" message
+clean_cuda:
+	-rm -f $(CU_HMMSEARCH_OBJS)       cu_hpc_hmmsearch \
+	       $(CU_JACKHMMER_OBJS)       cu_hpc_jackhmmer
+	-$(MAKE) -C $(CUDADIR) clean
