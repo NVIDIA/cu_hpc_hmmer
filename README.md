@@ -64,6 +64,19 @@ output validates against the CPU/reference output within a numeric tolerance
 (see ``run_parallel_hmms.sh`` and ``compare_jackhmmer.py`` in the Scripts
 section).
 
+## Software requirements
+
+* **CUDA**: any recent version of the CUDA Toolkit can compile and run the
+  code. On Blackwell and Rubin GPUs the kernels can use the 2xALU instructions,
+  which operate on four 8-bit (and two 16-bit) values packed in one 32-bit
+  register. They require CUDA 13.4 or later and a family-specific target in
+  ``SMS`` (``120f``, ``121f`` or ``107f``). With an older toolkit or a
+  different target the code falls back to standard instructions.
+
+* **OpenMP**: a C compiler supporting OpenMP 5.0 (for example GCC 12 or later).
+  The ``affinity`` clause of the ``task`` directive is used as a location hint,
+  to run each task close to the memory it works on.
+
 
 ## Usage
 
