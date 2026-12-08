@@ -33,8 +33,9 @@ with the following instructions:
 
 <PRE>
 // download and compile hmmer-3.4
-$ wget http://eddylab.org/software/hmmer/hmmer-3.4.tar.gz # download hmmer-3.4 from hmmer.org
-$ md5sum hmmer-3.4.tar.gz # checksum must match "b1ed21ceea33930222c84f8c4d9f4240"
+$ wget https://eddylab.org/software/hmmer/hmmer-3.4.tar.gz # download hmmer-3.4 from hmmer.org
+$ sha256sum hmmer-3.4.tar.gz # checksum must match:
+                             # ca70d94fd0cf271bd7063423aabb116d42de533117343a9b27a65c17ff06fbf3
 $ tar xvfz ./hmmer-3.4.tar.gz
 $ cd hmmer-3.4
 $ ./configure && make

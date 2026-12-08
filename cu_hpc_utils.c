@@ -351,7 +351,7 @@ cudaSeqData_t *getCudaSeqbuf(int ndev, int *devs, int seq_buffer_len, int seq_le
         // the location argument is ignored for the advice cudaMemAdviseSetReadMostly
         struct cudaMemLocation loc = {.type = cudaMemLocationTypeDevice, .id = 0};
 
-        size_t seqOff_sz = sizeof(*cuseqs->seqOff_m)*(seq_buffer_len+1);
+        size_t seqOff_sz = sizeof(*cuseqs->seqOff_m)*((size_t)seq_buffer_len+1);
 
         CHECK_CUDA(cudaMallocManaged((void **)&cuseqs->seqOff_m, seqOff_sz, cudaMemAttachGlobal));
         CHECK_CUDA(cudaMemAdvise(cuseqs->seqOff_m, seqOff_sz, cudaMemAdviseSetReadMostly, loc));
