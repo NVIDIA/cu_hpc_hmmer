@@ -31,12 +31,16 @@
 #define GUMBEL_SMALLX1 (5E-9)
 #endif
 
-#if defined(__CUDA_ARCH__) && \
-         (__CUDA_ARCH_FAMILY_SPECIFIC__ == 1070 || \
-          __CUDA_ARCH_FAMILY_SPECIFIC__ == 1200 || \
-          __CUDA_ARCH_FAMILY_SPECIFIC__ == 1210)
+// 2xALU (.u8x4, .s8x4 and .s16x2 packed ops), on family-specific targets only:
+//   family 12, sm_120f and above: CUDA >= 13.2
+//   family 10, sm_107f and above: CUDA >= 13.4
+#define CUDA_TOOLKIT_VER (__CUDACC_VER_MAJOR__ * 100 + __CUDACC_VER_MINOR__)
 
-#define USE_2XALU_INSTRUCTIONS 
+#if defined(__CUDA_ARCH__) && defined(__CUDA_ARCH_FAMILY_SPECIFIC__) && \
+    ((__CUDA_ARCH_FAMILY_SPECIFIC__ >= 1200 && __CUDA_ARCH_FAMILY_SPECIFIC__ < 1300 && CUDA_TOOLKIT_VER >= 1302) || \
+     (__CUDA_ARCH_FAMILY_SPECIFIC__ >= 1070 && __CUDA_ARCH_FAMILY_SPECIFIC__ < 1100 && CUDA_TOOLKIT_VER >= 1304))
+
+#define USE_2XALU_INSTRUCTIONS
 
 #endif
 

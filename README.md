@@ -68,11 +68,23 @@ section).
 ## Software requirements
 
 * **CUDA**: any recent version of the CUDA Toolkit can compile and run the
-  code. On Blackwell and Rubin GPUs the kernels can use the 2xALU instructions,
-  which operate on four 8-bit (and two 16-bit) values packed in one 32-bit
-  register. They require CUDA 13.4 or later and a family-specific target in
-  ``SMS`` (``120f``, ``121f`` or ``107f``). With an older toolkit or a
-  different target the code falls back to standard instructions.
+  code. On Rubin GPUs and on some Blackwell GPUs the kernels can use the 2xALU
+  instructions, which operate on four 8-bit (and two 16-bit) values packed in
+  one 32-bit register. They require a family-specific target in ``SMS`` and a
+  recent enough CUDA Toolkit:
+
+  * family 12.y with y>=0 (Blackwell, for example ``120f`` or ``121f``): CUDA
+    13.2 or later;
+  * family 10.x with x>=7 (Rubin, for example ``107f``): CUDA 13.4 or later.
+
+  With an older toolkit or a different target the code falls back to standard
+  instructions. When the 2xALU instructions are used, the compiler confirms it
+  during the build with messages such as
+  ``Using max.u8x4 ptx instruction for SSV/MSV kernel``.
+
+  The compute capability of each GPU is listed at
+  https://developer.nvidia.com/cuda/gpus, to quickly verify whether a GPU is
+  supported.
 
 * **OpenMP**: a C compiler supporting OpenMP 5.0 (for example GCC 12 or later).
   The ``affinity`` clause of the ``task`` directive is used as a location hint,
